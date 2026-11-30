@@ -8,7 +8,7 @@ from sqlalchemy.dialects.postgresql import insert
 sys.path.insert(0,str(Path(__file__).resolve().parent.parent / "src"))
 
 from quantaspec.app.db.session import SessionLocal, engine
-from quantaspec.app.models.catalogs.models import Product
+from quantaspec.app.modules.catalogs.models import Product
 
 DATA_FILE = Path(__file__).parent / "data" / "products.json"
 

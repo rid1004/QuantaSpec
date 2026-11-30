@@ -1,2 +1,2 @@
-from quantaspec.app.models.users.models import User
-from quantaspec.app.models.catalogs.models import Product
+from quantaspec.app.modules.users.models import User
+from quantaspec.app.modules.catalogs.models import Product

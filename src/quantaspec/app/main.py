@@ -2,8 +2,12 @@ from fastapi import Depends, FastAPI
 from sqlalchemy import text
 from quantaspec.app.core.config import Settings,get_settings
 from quantaspec.app.db.session import SessionDep
+from quantaspec.app.api.v1.router import api_router
+from quantaspec.app.core.exceptions.handlers import register_exception_handlers
 
-app = FastAPI(title='AI QuantaSpec')
+app = FastAPI(title=get_settings().APP_NAME)
+register_exception_handlers(app)
+app.include_router(api_router)
 
 
 @app.get('/')

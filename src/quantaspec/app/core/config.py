@@ -20,6 +20,9 @@ class Settings(BaseSettings):
         env_file='.env',env_file_encoding='utf-8', extra='ignore'
     )
 
+    GEMINI_API_KEY: SecretStr = SecretStr("")
+    GEMINI_MODEL: str = "gemini-2.5-flash"
+
     @property
     def DATABASE_URL(self) -> URL:
         return URL.create(
