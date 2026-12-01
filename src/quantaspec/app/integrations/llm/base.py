@@ -9,7 +9,7 @@ class ChatMessage(BaseModel):
 class ToolSpec(BaseModel):
     name: str
     description : str
-    parmeters: dict[str,Any]
+    parameters: dict[str,Any]
 
 ToolRunner = Callable[[str, dict[str, Any]], Awaitable[dict[str,Any]]]
 

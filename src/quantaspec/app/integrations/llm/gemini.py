@@ -13,6 +13,8 @@ from quantaspec.app.integrations.llm.base import (
 Roles = {'user': 'user', 'assistant':'model'}
 MAX_TOOL_ROUNDS = 5
 
+logger = logging.getLogger("uvicorn.error")
+
 class GeminiProvider:
     def __init__(self, api_key: str, model: str) -> None:
         self.client = genai.Client(api_key=api_key)
@@ -21,7 +23,7 @@ class GeminiProvider:
     async def chat(self, system: str, messages: list[ChatMessage]) -> str:
         contents = [
             types.Content(
-                role=ROLES[m.role], parts=[types.Part.from_text(text=m.content)]
+                role=Roles[m.role], parts=[types.Part.from_text(text=m.content)]
             )
             for m in messages
         ]
