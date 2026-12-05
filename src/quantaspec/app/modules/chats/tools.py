@@ -8,6 +8,9 @@ from quantaspec.app.core.exceptions.errors import NotFoundError
 from quantaspec.app.integrations.llm.base import ToolSpec
 from quantaspec.app.modules.catalogs.schemas import ProductFilters, ProductView
 from quantaspec.app.modules.catalogs.services import ProductService
+from quantaspec.app.modules.knowledges.schemas import SearchMode, Source
+from quantaspec.app.modules.knowledges.services import KnowledgeService
+
 
 SEARCH_PRODUCTS = ToolSpec(
     name="search_products",
@@ -122,9 +125,13 @@ def summary(p: ProductView) -> dict[str, Any]:
     }
 
 
-async def execute_tool(products: ProductService,name: str,args: dict[str, Any]) -> dict[str, Any]:
+async def execute_tool(products: ProductService,knowledge: KnowledgeService,name: str,args: dict[str, Any]) -> dict[str, Any]:
     try:
-
+        if name == "search_policies":
+            hits = await knowledge.search(
+                args["query"], SearchMode.HYBRID, Source.POLICY, limit=3
+            )
+            return {"sections": [{"title": h.title, "text": h.content} for h in hits]}
         if name == "search_products":
             
             filters = ProductFilters(
@@ -179,5 +186,6 @@ async def execute_tool(products: ProductService,name: str,args: dict[str, Any]) 
                 ]
             }
         return {"error": f"Unknown tool: {name}"}
+        
     except (ValidationError, NotFoundError, KeyError, httpx.HTTPError) as exc:
         return {"error": str(exc)}

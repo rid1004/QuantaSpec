@@ -12,6 +12,7 @@ services:
       PYTHONPATH: /app/src
     volumes:
       - ./src:/app/src
+      - ./scripts:/app/scripts
       - ./alembic:/app/alembic
       - ./alembic.ini:/app/alembic.ini
     depends_on:
@@ -38,6 +39,7 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+  
 
 volumes:
   quantaspec-db-data:
