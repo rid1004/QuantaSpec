@@ -5,11 +5,6 @@ from fastapi import APIRouter, Query, status
 
 from quantaspec.app.modules.knowledges.dependencies import KnowledgeServiceDep
 from quantaspec.app.modules.knowledges.schemas import (
-    ChunkCreate,
-    ChunkFilters,
-    ChunkPage,
-    ChunkRead,
-    ChunkUpdate,
     IngestResult,
     SearchHit,
     SearchMode,

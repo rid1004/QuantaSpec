@@ -3,7 +3,7 @@ from decimal import Decimal
 from enum import Enum
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, computed_field
 
 from quantaspec.app.modules.catalogs.models import Category
 
@@ -25,6 +25,11 @@ class ProductView(ProductBase):
     id: uuid.UUID
     slug: str
     model_config = ConfigDict(from_attributes=True)
+
+    @computed_field
+    @property
+    def in_stock(self) -> bool:
+        return self.stock > 0
 
 class ProductUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=2,max_length=255)
