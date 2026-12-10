@@ -4,7 +4,9 @@ from fastapi.responses import JSONResponse
 from quantaspec.app.core.exceptions.errors import (
     ConflictError,
     NotFoundError,
-    LLMUnavailableError
+    LLMUnavailableError,
+    UnauthorizedError,
+    ForbiddenError
 )
 
 
@@ -24,4 +26,16 @@ def register_exception_handlers(app: FastAPI) -> None:
             status_code=503,
             content={"detail": "The assistant is unavailable. Try again later."},
         )
+
+    @app.exception_handler(UnauthorizedError)
+    async def unauthorized(_: Request, exc: UnauthorizedError) -> JSONResponse:
+        return JSONResponse(
+            status_code=401,
+            content={"detail": str(exc)},
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    
+    @app.exception_handler(ForbiddenError)
+    async def forbidden(_: Request, exc: ForbiddenError) -> JSONResponse:
+        return JSONResponse(status_code=403, content={"detail": str(exc)})
     

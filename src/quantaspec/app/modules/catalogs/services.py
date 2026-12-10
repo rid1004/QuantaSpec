@@ -27,7 +27,7 @@ class ProductService:
         return to_read(product)
 
     async def get_product(self,slug:str):
-        product = await self.repo.get_by_slug(data.slug)
+        product = await self.repo.get_by_slug(slug)
         if product is None:
             raise NotFoundError("product", slug)
         return to_read(product)

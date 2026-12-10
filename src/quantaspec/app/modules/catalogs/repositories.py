@@ -16,6 +16,7 @@ SORTS = {
 class ProductRepository:
     def __init__(self, session: AsyncSession):
         self.db_session = session
+        
     async def save(self, product:Product) -> Product:
         await self.db_session.flush()
         await self.db_session.refresh(product)

@@ -13,3 +13,10 @@ class ConflictError(AppError):
 
 class LLMUnavailableError(AppError):
     pass
+
+class UnauthorizedError(AppError):
+    pass
+
+
+class ForbiddenError(AppError):
+    pass

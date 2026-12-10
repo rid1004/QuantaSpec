@@ -6,7 +6,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from quantaspec.app.db.base import Base, TimeStampMix
 
 class Role(str, enum.Enum):
-    GUEST = "guest"
+    CUSTOMER = "customer"
     EDITOR = "editor"
     ADMIN = "admin"
 
