@@ -37,6 +37,7 @@ async def call_tool(ctx, params: types.CallToolRequestParams):
         result: dict[str, Any] = await execute_tool(
             products, knowledge, params.name, params.arguments or {}
         )
+        
     return types.CallToolResult(
         content=[types.TextContent(text=json.dumps(result, ensure_ascii=False))],
         is_error="error" in result,

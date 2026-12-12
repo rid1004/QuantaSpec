@@ -30,8 +30,8 @@ async def require_admin(user: CurrentUserDep):
 AdminDep = Annotated[User, Depends(require_admin)]
 
 async def require_editor_admin(user: CurrentUserDep):
-    if user.role != Role.ADMIN or user.role != Role.EDITOR:
-        raise ForbiddenError("Admins Only")
+    if user.role != Role.ADMIN and user.role != Role.EDITOR:
+        raise ForbiddenError("Admins and Editor Only")
 
     return user
 
