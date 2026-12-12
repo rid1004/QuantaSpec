@@ -25,7 +25,7 @@ class Settings(BaseSettings):
     )
 
     GEMINI_API_KEY: SecretStr = SecretStr("")
-    GEMINI_MODEL: str = "gemini-2.5-flash"
+    GEMINI_MODEL: str = "gemini-3.5-flash-lite"
 
     JWT_SECRET: SecretStr = Field(min_length=32)
     JWT_ALGORITHM: str = "HS256"
