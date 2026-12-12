@@ -42,11 +42,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-@app.get('/')
-async def root(settings: Settings = Depends(get_settings)):
-    return {'message': 'Welecome to QuntaSpec'}
-
-@app.get("/ui", response_class=FileResponse)
+@app.get("/", response_class=FileResponse)
 async def serve_ui():
     return FileResponse(INDEX_HTML)
 
