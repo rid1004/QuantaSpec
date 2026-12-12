@@ -71,9 +71,9 @@
           <input
             id="base-url-input"
             type="text"
-            value="http://127.0.0.1:8002"
+            value=""
             class="bg-transparent text-xs font-mono text-cyan-300 focus:outline-none w-40 sm:w-48 truncate"
-            placeholder="http://127.0.0.1:8002"
+            placeholder="https://quantaspec.onrender.com"
           />
           <button
             id="save-url-btn"
@@ -826,7 +826,7 @@
     };
 
     const state = {
-      baseUrl: (localStorage.getItem(STORAGE_KEYS.BASE_URL) || 'http://127.0.0.1:8002').replace(/\/+$/, ''),
+      baseUrl: resolveInitialBaseUrl(),
       token: localStorage.getItem(STORAGE_KEYS.TOKEN) || '',
       tokenType: localStorage.getItem(STORAGE_KEYS.TOKEN_TYPE) || 'bearer',
       currentUser: null,
@@ -837,6 +837,21 @@
       chatHistory: [], // Array of { role: 'user' | 'assistant', content: string }
       pendingConfirmAction: null,
     };
+
+    const DEFAULT_BASE_URL =
+      window.location.protocol === 'file:'
+        ? 'http://127.0.0.1:8000'
+        : window.location.origin;
+
+    const savedBaseUrl = localStorage.getItem(STORAGE_KEYS.BASE_URL);
+    const initialBaseUrl =
+      !savedBaseUrl || savedBaseUrl.includes('127.0.0.1:8002')
+        ? DEFAULT_BASE_URL
+        : savedBaseUrl;
+
+    if (savedBaseUrl && savedBaseUrl.includes('127.0.0.1:8002')) {
+      localStorage.setItem(STORAGE_KEYS.BASE_URL, DEFAULT_BASE_URL);
+    }
 
     // DOM Element Cache
     const els = {
@@ -1857,7 +1872,22 @@
       });
     }
 
+    function getDefaultBaseUrl() {
+      if (window.location.protocol === 'file:') {
+        return 'http://127.0.0.1:8000';
+      }
+      return window.location.origin;
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
+      const savedUrl = localStorage.getItem(STORAGE_KEYS.BASE_URL);
+      if (!savedUrl || savedUrl === 'http://127.0.0.1:8002') {
+        state.baseUrl = getDefaultBaseUrl();
+        localStorage.setItem(STORAGE_KEYS.BASE_URL, state.baseUrl);
+      } else {
+        state.baseUrl = savedUrl.replace(/\/+$/, '');
+      }
+
       els.baseUrlInput.value = state.baseUrl;
       bindEvents();
       updateSessionUI();
