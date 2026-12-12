@@ -825,6 +825,20 @@
       TOKEN_TYPE: 'quantaspec_token_type',
     };
 
+    const DEFAULT_BASE_URL =
+      window.location.protocol === 'file:'
+        ? 'http://127.0.0.1:8000'
+        : window.location.origin;
+
+    function resolveInitialBaseUrl() {
+      const saved = (localStorage.getItem(STORAGE_KEYS.BASE_URL) || '').trim().replace(/\/+$/, '');
+      if (!saved || saved.includes('127.0.0.1:8002')) {
+        localStorage.setItem(STORAGE_KEYS.BASE_URL, DEFAULT_BASE_URL);
+        return DEFAULT_BASE_URL;
+      }
+      return saved;
+    }
+
     const state = {
       baseUrl: resolveInitialBaseUrl(),
       token: localStorage.getItem(STORAGE_KEYS.TOKEN) || '',
@@ -837,21 +851,6 @@
       chatHistory: [], // Array of { role: 'user' | 'assistant', content: string }
       pendingConfirmAction: null,
     };
-
-    const DEFAULT_BASE_URL =
-      window.location.protocol === 'file:'
-        ? 'http://127.0.0.1:8000'
-        : window.location.origin;
-
-    const savedBaseUrl = localStorage.getItem(STORAGE_KEYS.BASE_URL);
-    const initialBaseUrl =
-      !savedBaseUrl || savedBaseUrl.includes('127.0.0.1:8002')
-        ? DEFAULT_BASE_URL
-        : savedBaseUrl;
-
-    if (savedBaseUrl && savedBaseUrl.includes('127.0.0.1:8002')) {
-      localStorage.setItem(STORAGE_KEYS.BASE_URL, DEFAULT_BASE_URL);
-    }
 
     // DOM Element Cache
     const els = {
