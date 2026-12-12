@@ -2,6 +2,10 @@ from functools import lru_cache
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parents[4]
+ENV_FILE = BASE_DIR / ".env"
 
 class Settings(BaseSettings):
 
@@ -17,7 +21,7 @@ class Settings(BaseSettings):
 
 
     model_config = SettingsConfigDict(
-        env_file='.env',env_file_encoding='utf-8', extra='ignore'
+        env_file=ENV_FILE,env_file_encoding='utf-8', extra='ignore'
     )
 
     GEMINI_API_KEY: SecretStr = SecretStr("")

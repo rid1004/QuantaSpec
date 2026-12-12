@@ -1,0 +1,1873 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuantaSpec — Electronics Store & AI Shopping Assistant</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slate: {
+              950: '#060913',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Custom subtle scrollbars for dark slate aesthetic */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-cyan-500/30 selection:text-cyan-200">
+  <!-- Top Connection & Health Bar -->
+  <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Title -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-lg tracking-tight text-white">QuantaSpec</span>
+            <span class="text-[11px] font-mono uppercase px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">v0.1</span>
+          </div>
+          <p class="text-xs text-slate-400 hidden sm:block">Gadget Storefront &amp; MCP AI Assistant</p>
+        </div>
+      </div>
+
+      <!-- Backend Base URL & Health Pills -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3 w-full sm:w-auto justify-between sm:justify-end">
+        <div class="flex items-center gap-1.5 bg-slate-950 border border-slate-700/80 rounded-xl px-2.5 py-1.5 flex-1 sm:flex-initial min-w-0">
+          <label for="base-url-input" class="text-[11px] font-mono text-slate-400 shrink-0">API</label>
+          <input
+            id="base-url-input"
+            type="text"
+            value="http://127.0.0.1:8002"
+            class="bg-transparent text-xs font-mono text-cyan-300 focus:outline-none w-40 sm:w-48 truncate"
+            placeholder="http://127.0.0.1:8002"
+          />
+          <button
+            id="save-url-btn"
+            type="button"
+            class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-2 py-1 rounded-lg transition cursor-pointer shrink-0"
+          >
+            Apply
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            id="health-api-badge"
+            type="button"
+            title="Click to check /health"
+            class="flex items-center gap-1.5 text-xs font-mono px-2.5 py-1.5 rounded-xl bg-slate-800/90 border border-slate-700 text-slate-300 hover:border-slate-500 transition cursor-pointer"
+          >
+            <span id="health-api-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span>/health</span>
+          </button>
+
+          <button
+            id="health-db-badge"
+            type="button"
+            title="Click to check /health/db"
+            class="flex items-center gap-1.5 text-xs font-mono px-2.5 py-1.5 rounded-xl bg-slate-800/90 border border-slate-700 text-slate-300 hover:border-slate-500 transition cursor-pointer"
+          >
+            <span id="health-db-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span id="health-db-text">/health/db</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs & Current User Pill -->
+    <div class="border-t border-slate-800/80 bg-slate-900">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-2">
+        <nav class="flex items-center gap-1 overflow-x-auto py-1.5" aria-label="Primary Views">
+          <button data-tab="catalog" class="nav-tab px-3.5 py-2 rounded-xl text-sm font-medium transition cursor-pointer whitespace-nowrap bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+            Catalog &amp; Products
+          </button>
+          <button data-tab="chat" class="nav-tab px-3.5 py-2 rounded-xl text-sm font-medium transition cursor-pointer whitespace-nowrap text-slate-400 hover:text-slate-100 hover:bg-slate-800/70 border border-transparent">
+            AI Shopping Chat
+          </button>
+          <button data-tab="knowledge" class="nav-tab px-3.5 py-2 rounded-xl text-sm font-medium transition cursor-pointer whitespace-nowrap text-slate-400 hover:text-slate-100 hover:bg-slate-800/70 border border-transparent">
+            Knowledge Base
+          </button>
+          <button data-tab="auth" class="nav-tab px-3.5 py-2 rounded-xl text-sm font-medium transition cursor-pointer whitespace-nowrap text-slate-400 hover:text-slate-100 hover:bg-slate-800/70 border border-transparent">
+            Auth &amp; Users
+          </button>
+        </nav>
+
+        <div id="session-indicator" class="flex items-center gap-2 py-1.5 text-xs">
+          <span class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-400 border border-slate-700 font-mono">
+            Guest (Unauthenticated)
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Global Error / Status Banner -->
+  <div id="global-alert-container" class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4 hidden">
+    <div id="global-alert" class="rounded-2xl border p-4 text-sm flex items-start justify-between gap-3">
+      <div id="global-alert-content" class="space-y-1 min-w-0 flex-1"></div>
+      <button id="dismiss-alert-btn" type="button" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 cursor-pointer shrink-0">
+        Dismiss
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- ==================== 1. CATALOG & PRODUCTS VIEW ==================== -->
+    <section id="view-catalog" class="view-section space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-bold text-white tracking-tight">Product Catalog</h1>
+          <p class="text-sm text-slate-400">Browse gadgets in BDT, filter by specs &amp; category, inspect details, or manage inventory.</p>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <button
+            id="open-create-product-btn"
+            type="button"
+            class="px-4 py-2.5 rounded-xl text-sm font-medium bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold shadow-lg shadow-cyan-500/20 transition cursor-pointer"
+          >
+            + Create Product
+          </button>
+          <button
+            id="refresh-products-btn"
+            type="button"
+            class="px-3.5 py-2.5 rounded-xl text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer"
+          >
+            Refresh
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter Bar -->
+      <form id="product-filters-form" class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div>
+            <label for="filter-q" class="block text-xs font-medium text-slate-400 mb-1">Search Query (`q`)</label>
+            <input
+              id="filter-q"
+              type="text"
+              placeholder="e.g. gaming, oled, rtx..."
+              class="w-full rounded-xl bg-slate-950 border border-slate-700/80 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
+            />
+          </div>
+
+          <div>
+            <label for="filter-category" class="block text-xs font-medium text-slate-400 mb-1">Category</label>
+            <select
+              id="filter-category"
+              class="w-full rounded-xl bg-slate-950 border border-slate-700/80 px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500"
+            >
+              <option value="">All Categories</option>
+              <option value="phone">phone</option>
+              <option value="laptop">laptop</option>
+              <option value="tablet">tablet</option>
+              <option value="desktop">desktop</option>
+              <option value="component">component</option>
+              <option value="monitor">monitor</option>
+              <option value="accessory">accessory</option>
+              <option value="smartwatch">smartwatch</option>
+              <option value="camera">camera</option>
+              <option value="router">router</option>
+              <option value="applicance">applicance</option>
+              <option value="power">power</option>
+              <option value="printer">printer</option>
+              <option value="scanner">scanner</option>
+              <option value="printer-ink">printer-ink</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="filter-brand" class="block text-xs font-medium text-slate-400 mb-1">Brand</label>
+            <input
+              id="filter-brand"
+              type="text"
+              placeholder="e.g. ASUS, Apple, Anker..."
+              class="w-full rounded-xl bg-slate-950 border border-slate-700/80 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
+            />
+          </div>
+
+          <div>
+            <label for="filter-sort" class="block text-xs font-medium text-slate-400 mb-1">Sort By</label>
+            <select
+              id="filter-sort"
+              class="w-full rounded-xl bg-slate-950 border border-slate-700/80 px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500"
+            >
+              <option value="newest">newest</option>
+              <option value="price_asc">price_asc</option>
+              <option value="price_desc">price_desc</option>
+              <option value="name">name</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 items-end">
+          <div>
+            <label for="filter-min-price" class="block text-xs font-medium text-slate-400 mb-1">Min Price (BDT)</label>
+            <input
+              id="filter-min-price"
+              type="number"
+              step="any"
+              min="0"
+              placeholder="0"
+              class="w-full rounded-xl bg-slate-950 border border-slate-700/80 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
+            />
+          </div>
+
+          <div>
+            <label for="filter-max-price" class="block text-xs font-medium text-slate-400 mb-1">Max Price (BDT)</label>
+            <input
+              id="filter-max-price"
+              type="number"
+              step="any"
+              min="0"
+              placeholder="250000"
+              class="w-full rounded-xl bg-slate-950 border border-slate-700/80 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
+            />
+          </div>
+
+          <div>
+            <label for="filter-page-size" class="block text-xs font-medium text-slate-400 mb-1">Page Size</label>
+            <select
+              id="filter-page-size"
+              class="w-full rounded-xl bg-slate-950 border border-slate-700/80 px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500"
+            >
+              <option value="6">6 per page</option>
+              <option value="10" selected>10 per page</option>
+              <option value="20">20 per page</option>
+              <option value="50">50 per page</option>
+            </select>
+          </div>
+
+          <div class="flex items-center h-[42px] px-3 rounded-xl bg-slate-950 border border-slate-700/80">
+            <label class="inline-flex items-center gap-2.5 text-sm text-slate-200 cursor-pointer select-none w-full">
+              <input id="filter-in-stock" type="checkbox" class="rounded bg-slate-800 border-slate-600 text-cyan-500 focus:ring-cyan-500 w-4 h-4" />
+              <span>In Stock Only</span>
+            </label>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button
+              type="submit"
+              class="flex-1 px-4 py-2 rounded-xl text-sm font-semibold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition cursor-pointer"
+            >
+              Apply Filters
+            </button>
+            <button
+              id="reset-filters-btn"
+              type="button"
+              class="px-3 py-2 rounded-xl text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer"
+            >
+              Reset
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Products Meta & Pagination Top -->
+      <div class="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
+        <div id="catalog-summary" class="font-mono">Loading products...</div>
+        <div class="flex items-center gap-2">
+          <button id="prev-page-btn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-slate-200 border border-slate-700 transition cursor-pointer">
+            Prev
+          </button>
+          <span id="page-indicator" class="font-mono px-2 text-slate-300">Page 1</span>
+          <button id="next-page-btn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-slate-200 border border-slate-700 transition cursor-pointer">
+            Next
+          </button>
+        </div>
+      </div>
+
+      <!-- Product Cards Grid -->
+      <div id="products-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- ==================== 2. AI SHOPPING ASSISTANT CHAT VIEW ==================== -->
+    <section id="view-chat" class="view-section hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-bold text-white tracking-tight">AI Shopping Assistant</h1>
+          <p class="text-sm text-slate-400">Ask about products, BDT budgets, comparisons, stock alternatives, or store policies via MCP tools.</p>
+        </div>
+        <button
+          id="clear-chat-btn"
+          type="button"
+          class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer self-start sm:self-auto"
+        >
+          Clear / Reset Chat
+        </button>
+      </div>
+
+      <!-- Quick Sample Prompts -->
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5">
+        <div class="text-xs font-medium text-slate-400 mb-2">Quick Sample Prompts</div>
+        <div class="flex flex-wrap gap-2" id="sample-prompts-container">
+          <button type="button" data-prompt="Recommend a gaming laptop under 120,000 BDT." class="sample-prompt-btn text-xs px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-cyan-200 border border-slate-700/80 transition cursor-pointer text-left">
+            Laptop under 120,000 BDT
+          </button>
+          <button type="button" data-prompt="What is your return and warranty policy for electronics?" class="sample-prompt-btn text-xs px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-cyan-200 border border-slate-700/80 transition cursor-pointer text-left">
+            Return &amp; warranty policy
+          </button>
+          <button type="button" data-prompt="Do you offer Cash on Delivery or EMI in Bangladesh?" class="sample-prompt-btn text-xs px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-cyan-200 border border-slate-700/80 transition cursor-pointer text-left">
+            COD &amp; EMI options
+          </button>
+          <button type="button" data-prompt="Show me popular monitors and compare their specs." class="sample-prompt-btn text-xs px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-cyan-200 border border-slate-700/80 transition cursor-pointer text-left">
+            Compare monitors
+          </button>
+        </div>
+      </div>
+
+      <!-- Chat Window -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden flex flex-col h-[560px]">
+        <div id="chat-messages" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
+          <div class="rounded-2xl bg-slate-800/60 border border-slate-700/60 p-4 text-sm text-slate-300 max-w-2xl">
+            <div class="font-semibold text-white mb-1">QuantaSpec Assistant Ready</div>
+            Ask me to find gadgets within a BDT or foreign-currency budget, check live stock or alternatives, compare products, or look up store policies. Multi-turn history is sent automatically with each message.
+          </div>
+        </div>
+
+        <form id="chat-form" class="border-t border-slate-800 bg-slate-950/70 p-3 sm:p-4 flex items-end gap-3">
+          <div class="flex-1">
+            <textarea
+              id="chat-input"
+              rows="2"
+              maxlength="2000"
+              placeholder="Type your question about gadgets, specs, prices, or policies..."
+              class="w-full rounded-xl bg-slate-900 border border-slate-700/80 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 resize-none"
+            ></textarea>
+          </div>
+          <button
+            id="chat-send-btn"
+            type="submit"
+            class="px-5 py-3 rounded-xl text-sm font-semibold bg-cyan-500 hover:bg-cyan-400 disabled:opacity-50 text-slate-950 shadow-lg shadow-cyan-500/20 transition cursor-pointer shrink-0"
+          >
+            Send
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== 3. KNOWLEDGE BASE VIEW ==================== -->
+    <section id="view-knowledge" class="view-section hidden space-y-6">
+      <div>
+        <h1 class="text-2xl font-bold text-white tracking-tight">Knowledge Base &amp; Vector Search</h1>
+        <p class="text-sm text-slate-400">Ingest store policies and product embeddings, or query chunks using keyword, semantic, or hybrid search.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Ingest Card -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div>
+            <h2 class="text-lg font-semibold text-white">Ingest Knowledge</h2>
+            <p class="text-xs text-slate-400 mt-1">Triggers `POST /api/v1/knowledge/ingest` to index policies and catalog products.</p>
+          </div>
+
+          <button
+            id="ingest-knowledge-btn"
+            type="button"
+            class="w-full px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-500 hover:bg-indigo-400 text-white shadow-lg shadow-indigo-500/20 transition cursor-pointer"
+          >
+            Run Knowledge Ingestion
+          </button>
+
+          <div id="ingest-result-box" class="hidden rounded-xl bg-slate-950 border border-slate-800 p-4 space-y-2">
+            <div class="text-xs font-mono uppercase text-emerald-400">IngestResult</div>
+            <div class="grid grid-cols-3 gap-2 text-center pt-1">
+              <div class="rounded-lg bg-slate-900 p-2.5 border border-slate-800">
+                <div class="text-[11px] text-slate-400">Policies</div>
+                <div id="ingest-policies" class="text-lg font-bold font-mono text-white">0</div>
+              </div>
+              <div class="rounded-lg bg-slate-900 p-2.5 border border-slate-800">
+                <div class="text-[11px] text-slate-400">Products</div>
+                <div id="ingest-products" class="text-lg font-bold font-mono text-white">0</div>
+              </div>
+              <div class="rounded-lg bg-slate-900 p-2.5 border border-slate-800">
+                <div class="text-[11px] text-slate-400">Total</div>
+                <div id="ingest-total" class="text-lg font-bold font-mono text-cyan-300">0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Search Card -->
+        <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-5">
+          <div>
+            <h2 class="text-lg font-semibold text-white">Search Knowledge</h2>
+            <p class="text-xs text-slate-400 mt-1">Queries `GET /api/v1/knowledge/search` and displays matching `SearchHit` entries.</p>
+          </div>
+
+          <form id="knowledge-search-form" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              <div class="sm:col-span-2">
+                <label for="kb-q" class="block text-xs font-medium text-slate-400 mb-1">Query (`q`, 2–200 chars)</label>
+                <input
+                  id="kb-q"
+                  type="text"
+                  minlength="2"
+                  maxlength="200"
+                  required
+                  placeholder="e.g. refund policy or mechanical keyboard"
+                  class="w-full rounded-xl bg-slate-950 border border-slate-700/80 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
+                />
+              </div>
+
+              <div>
+                <label for="kb-mode" class="block text-xs font-medium text-slate-400 mb-1">Search Mode</label>
+                <select
+                  id="kb-mode"
+                  class="w-full rounded-xl bg-slate-950 border border-slate-700/80 px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500"
+                >
+                  <option value="hybrid" selected>hybrid</option>
+                  <option value="semantic">semantic</option>
+                  <option value="keyword">keyword</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="kb-source" class="block text-xs font-medium text-slate-400 mb-1">Source Filter</label>
+                <select
+                  id="kb-source"
+                  class="w-full rounded-xl bg-slate-950 border border-slate-700/80 px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500"
+                >
+                  <option value="">All (null)</option>
+                  <option value="policy">policy</option>
+                  <option value="product">product</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <label for="kb-limit" class="text-xs font-medium text-slate-400">Limit (1–10):</label>
+                <input
+                  id="kb-limit"
+                  type="number"
+                  min="1"
+                  max="10"
+                  value="3"
+                  class="w-20 rounded-xl bg-slate-950 border border-slate-700/80 px-3 py-1.5 text-sm font-mono text-white focus:outline-none focus:border-cyan-500"
+                />
+              </div>
+
+              <button
+                type="submit"
+                class="px-5 py-2 rounded-xl text-sm font-semibold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition cursor-pointer"
+              >
+                Search Knowledge
+              </button>
+            </div>
+          </form>
+
+          <div id="kb-results" class="space-y-3 pt-2">
+            <div class="text-xs text-slate-500 font-mono">No search results yet.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. AUTH & ADMIN USERS VIEW ==================== -->
+    <section id="view-auth" class="view-section hidden space-y-6">
+      <div>
+        <h1 class="text-2xl font-bold text-white tracking-tight">Authentication &amp; Role Management</h1>
+        <p class="text-sm text-slate-400">Register accounts, log in for a JWT Bearer token, inspect `/auth/me`, and manage user roles as an admin.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Register Form -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <h2 class="text-lg font-semibold text-white">Register User</h2>
+          <p class="text-xs text-slate-400">`POST /api/v1/auth/register` — Password must be 8–128 characters.</p>
+          <form id="register-form" class="space-y-3.5">
+            <div>
+              <label for="reg-email" class="block text-xs font-medium text-slate-400 mb-1">Email</label>
+              <input
+                id="reg-email"
+                type="email"
+                required
+                placeholder="user@quantaspec.com"
+                class="w-full rounded-xl bg-slate-950 border border-slate-700/80 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
+              />
+            </div>
+            <div>
+              <label for="reg-password" class="block text-xs font-medium text-slate-400 mb-1">Password (min 8 chars)</label>
+              <input
+                id="reg-password"
+                type="password"
+                required
+                minlength="8"
+                maxlength="128"
+                placeholder="••••••••"
+                class="w-full rounded-xl bg-slate-950 border border-slate-700/80 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
+              />
+            </div>
+            <button
+              type="submit"
+              class="w-full px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition cursor-pointer"
+            >
+              Create Account
+            </button>
+          </form>
+          <div id="register-output" class="text-xs font-mono text-slate-400 break-all"></div>
+        </div>
+
+        <!-- Login Form -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <h2 class="text-lg font-semibold text-white">Login (Bearer Token)</h2>
+          <p class="text-xs text-slate-400">`POST /api/v1/auth/login` (`application/x-www-form-urlencoded`).</p>
+          <form id="login-form" class="space-y-3.5">
+            <div>
+              <label for="login-username" class="block text-xs font-medium text-slate-400 mb-1">Username (Email)</label>
+              <input
+                id="login-username"
+                type="text"
+                required
+                placeholder="admin@quantaspec.com"
+                class="w-full rounded-xl bg-slate-950 border border-slate-700/80 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
+              />
+            </div>
+            <div>
+              <label for="login-password" class="block text-xs font-medium text-slate-400 mb-1">Password</label>
+              <input
+                id="login-password"
+                type="password"
+                required
+                placeholder="••••••••"
+                class="w-full rounded-xl bg-slate-950 border border-slate-700/80 px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
+              />
+            </div>
+            <div class="flex items-center gap-2">
+              <button
+                type="submit"
+                class="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition cursor-pointer"
+              >
+                Sign In
+              </button>
+              <button
+                id="logout-btn"
+                type="button"
+                class="px-3.5 py-2.5 rounded-xl text-sm font-medium bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition cursor-pointer"
+              >
+                Logout
+              </button>
+            </div>
+          </form>
+
+          <div class="rounded-xl bg-slate-950 border border-slate-800 p-3 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-mono text-slate-400">Stored Bearer Token</span>
+              <button id="copy-token-btn" type="button" class="text-[11px] text-cyan-400 hover:underline cursor-pointer">Copy</button>
+            </div>
+            <div id="token-preview" class="text-xs font-mono text-slate-400 truncate">None</div>
+          </div>
+        </div>
+
+        <!-- Current User (/auth/me) Card -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-semibold text-white">Current Profile</h2>
+            <button
+              id="fetch-me-btn"
+              type="button"
+              class="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer"
+            >
+              GET /auth/me
+            </button>
+          </div>
+          <p class="text-xs text-slate-400">Displays `UserRead` (`id`, `email`, `is_active`, `role`).</p>
+          <div id="me-card" class="rounded-xl bg-slate-950 border border-slate-800 p-4 text-xs font-mono text-slate-400 space-y-2">
+            <div>Not loaded or not signed in.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin All Users & Role Update Panel -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-semibold text-white">All Users &amp; Role Assignment</h2>
+            <p class="text-xs text-slate-400">`GET /api/v1/auth/all_users` and `PATCH /api/v1/auth/{user_email}` (`customer` | `editor` | `admin`).</p>
+          </div>
+          <button
+            id="load-users-btn"
+            type="button"
+            class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition cursor-pointer"
+          >
+            Load All Users
+          </button>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-800">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-950/90 text-xs font-mono uppercase text-slate-400 border-b border-slate-800">
+              <tr>
+                <th class="py-3 px-4">Email</th>
+                <th class="py-3 px-4">ID</th>
+                <th class="py-3 px-4">Active</th>
+                <th class="py-3 px-4">Role</th>
+                <th class="py-3 px-4">Update Role</th>
+              </tr>
+            </thead>
+            <tbody id="users-table-body" class="divide-y divide-slate-800/80 text-slate-300">
+              <tr>
+                <td colspan="5" class="py-6 px-4 text-center text-xs font-mono text-slate-500">
+                  Click "Load All Users" with an authorized token to view users.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== PRODUCT DETAIL DRAWER / MODAL ==================== -->
+  <div id="product-detail-modal" class="fixed inset-0 z-40 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5 shadow-2xl">
+      <div class="flex items-start justify-between gap-4 border-b border-slate-800 pb-4">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="detail-category-badge" class="text-xs font-mono px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30"></span>
+            <span id="detail-stock-badge" class="text-xs font-mono px-2.5 py-0.5 rounded-full"></span>
+          </div>
+          <h3 id="detail-name" class="text-xl font-bold text-white mt-2"></h3>
+          <p id="detail-slug" class="text-xs font-mono text-slate-400"></p>
+        </div>
+        <button id="close-detail-modal-btn" type="button" class="text-slate-400 hover:text-white px-2.5 py-1 rounded-lg bg-slate-800 cursor-pointer text-sm">
+          ✕
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="rounded-xl bg-slate-950 p-3 border border-slate-800">
+          <div class="text-[11px] text-slate-400">Price</div>
+          <div id="detail-price" class="text-base font-bold font-mono text-cyan-300 mt-0.5"></div>
+        </div>
+        <div class="rounded-xl bg-slate-950 p-3 border border-slate-800">
+          <div class="text-[11px] text-slate-400">Brand</div>
+          <div id="detail-brand" class="text-sm font-semibold text-white mt-0.5"></div>
+        </div>
+        <div class="rounded-xl bg-slate-950 p-3 border border-slate-800">
+          <div class="text-[11px] text-slate-400">Stock</div>
+          <div id="detail-stock" class="text-sm font-mono font-semibold text-white mt-0.5"></div>
+        </div>
+        <div class="rounded-xl bg-slate-950 p-3 border border-slate-800">
+          <div class="text-[11px] text-slate-400">Warranty</div>
+          <div id="detail-warranty" class="text-sm font-mono font-semibold text-white mt-0.5"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="text-xs font-medium text-slate-400 mb-1">Description</div>
+        <p id="detail-description" class="text-sm text-slate-300 bg-slate-950/70 rounded-xl p-3.5 border border-slate-800/80"></p>
+      </div>
+
+      <div>
+        <div class="text-xs font-medium text-slate-400 mb-1">Specifications (`specs` JSON)</div>
+        <pre id="detail-specs" class="text-xs font-mono text-emerald-300 bg-slate-950 rounded-xl p-3.5 border border-slate-800 overflow-x-auto"></pre>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t border-slate-800">
+        <button id="detail-edit-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 transition cursor-pointer">
+          Edit Product (PATCH)
+        </button>
+        <button id="detail-delete-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition cursor-pointer">
+          Archive / Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CREATE / UPDATE PRODUCT MODAL ==================== -->
+  <div id="product-form-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-xl w-full max-h-[92vh] overflow-y-auto p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 id="product-form-title" class="text-lg font-bold text-white">Create Product</h3>
+        <button id="close-product-form-btn" type="button" class="text-slate-400 hover:text-white px-2.5 py-1 rounded-lg bg-slate-800 cursor-pointer text-sm">
+          ✕
+        </button>
+      </div>
+
+      <form id="product-form" class="space-y-3.5">
+        <input type="hidden" id="product-form-mode" value="create" />
+        <input type="hidden" id="product-original-slug" value="" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="prod-name" class="block text-xs font-medium text-slate-400 mb-1">Name *</label>
+            <input id="prod-name" type="text" required minlength="2" maxlength="255" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label for="prod-brand" class="block text-xs font-medium text-slate-400 mb-1">Brand *</label>
+            <input id="prod-brand" type="text" required minlength="2" maxlength="255" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white" />
+          </div>
+        </div>
+
+        <div id="prod-slug-category-row" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div id="prod-slug-group">
+            <label for="prod-slug" class="block text-xs font-medium text-slate-400 mb-1">Slug *</label>
+            <input id="prod-slug" type="text" required minlength="2" maxlength="255" placeholder="e.g. rog-strix-g16" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm font-mono text-white" />
+          </div>
+          <div id="prod-category-group">
+            <label for="prod-category" class="block text-xs font-medium text-slate-400 mb-1">Category *</label>
+            <select id="prod-category" required class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+              <option value="phone">phone</option>
+              <option value="laptop" selected>laptop</option>
+              <option value="tablet">tablet</option>
+              <option value="desktop">desktop</option>
+              <option value="component">component</option>
+              <option value="monitor">monitor</option>
+              <option value="accessory">accessory</option>
+              <option value="smartwatch">smartwatch</option>
+              <option value="camera">camera</option>
+              <option value="router">router</option>
+              <option value="applicance">applicance</option>
+              <option value="power">power</option>
+              <option value="printer">printer</option>
+              <option value="scanner">scanner</option>
+              <option value="printer-ink">printer-ink</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div>
+            <label for="prod-price" class="block text-xs font-medium text-slate-400 mb-1">Price (BDT) *</label>
+            <input id="prod-price" type="text" required placeholder="115000" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm font-mono text-white" />
+          </div>
+          <div>
+            <label for="prod-stock" class="block text-xs font-medium text-slate-400 mb-1">Stock *</label>
+            <input id="prod-stock" type="number" required min="0" value="10" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm font-mono text-white" />
+          </div>
+          <div>
+            <label for="prod-warranty" class="block text-xs font-medium text-slate-400 mb-1">Warranty (Months)</label>
+            <input id="prod-warranty" type="number" min="0" value="12" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm font-mono text-white" />
+          </div>
+        </div>
+
+        <div>
+          <label for="prod-description" class="block text-xs font-medium text-slate-400 mb-1">Description</label>
+          <textarea id="prod-description" rows="2" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white"></textarea>
+        </div>
+
+        <div>
+          <label for="prod-specs" class="block text-xs font-medium text-slate-400 mb-1">Specs (Valid JSON Object)</label>
+          <textarea id="prod-specs" rows="4" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs font-mono text-emerald-300">{}</textarea>
+        </div>
+
+        <div class="flex justify-end gap-2.5 pt-2 border-t border-slate-800">
+          <button type="button" id="cancel-product-form-btn" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit" id="submit-product-form-btn" class="px-5 py-2 rounded-xl text-sm font-semibold bg-cyan-500 hover:bg-cyan-400 text-slate-950 cursor-pointer">
+            Save Product
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Modal (no browser confirm()) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <h3 class="text-lg font-bold text-white">Confirm Archive / Delete</h3>
+      <p id="confirm-modal-message" class="text-sm text-slate-300"></p>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button id="confirm-cancel-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer">
+          Cancel
+        </button>
+        <button id="confirm-proceed-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-500 hover:bg-rose-400 text-white cursor-pointer">
+          Archive Product
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // Application State & Persistence
+    // =========================================================================
+    const STORAGE_KEYS = {
+      BASE_URL: 'quantaspec_api_base_url',
+      TOKEN: 'quantaspec_access_token',
+      TOKEN_TYPE: 'quantaspec_token_type',
+    };
+
+    const state = {
+      baseUrl: (localStorage.getItem(STORAGE_KEYS.BASE_URL) || 'http://127.0.0.1:8002').replace(/\/+$/, ''),
+      token: localStorage.getItem(STORAGE_KEYS.TOKEN) || '',
+      tokenType: localStorage.getItem(STORAGE_KEYS.TOKEN_TYPE) || 'bearer',
+      currentUser: null,
+      activeTab: 'catalog',
+      page: 1,
+      totalProducts: 0,
+      selectedProduct: null,
+      chatHistory: [], // Array of { role: 'user' | 'assistant', content: string }
+      pendingConfirmAction: null,
+    };
+
+    // DOM Element Cache
+    const els = {
+      baseUrlInput: document.getElementById('base-url-input'),
+      saveUrlBtn: document.getElementById('save-url-btn'),
+      healthApiBadge: document.getElementById('health-api-badge'),
+      healthApiDot: document.getElementById('health-api-dot'),
+      healthDbBadge: document.getElementById('health-db-badge'),
+      healthDbDot: document.getElementById('health-db-dot'),
+      healthDbText: document.getElementById('health-db-text'),
+      sessionIndicator: document.getElementById('session-indicator'),
+      alertContainer: document.getElementById('global-alert-container'),
+      alertBox: document.getElementById('global-alert'),
+      alertContent: document.getElementById('global-alert-content'),
+      dismissAlertBtn: document.getElementById('dismiss-alert-btn'),
+      // Catalog
+      filtersForm: document.getElementById('product-filters-form'),
+      filterQ: document.getElementById('filter-q'),
+      filterCategory: document.getElementById('filter-category'),
+      filterBrand: document.getElementById('filter-brand'),
+      filterSort: document.getElementById('filter-sort'),
+      filterMinPrice: document.getElementById('filter-min-price'),
+      filterMaxPrice: document.getElementById('filter-max-price'),
+      filterPageSize: document.getElementById('filter-page-size'),
+      filterInStock: document.getElementById('filter-in-stock'),
+      resetFiltersBtn: document.getElementById('reset-filters-btn'),
+      refreshProductsBtn: document.getElementById('refresh-products-btn'),
+      openCreateProductBtn: document.getElementById('open-create-product-btn'),
+      catalogSummary: document.getElementById('catalog-summary'),
+      prevPageBtn: document.getElementById('prev-page-btn'),
+      nextPageBtn: document.getElementById('next-page-btn'),
+      pageIndicator: document.getElementById('page-indicator'),
+      productsGrid: document.getElementById('products-grid'),
+      // Detail Modal
+      detailModal: document.getElementById('product-detail-modal'),
+      closeDetailModalBtn: document.getElementById('close-detail-modal-btn'),
+      detailCategoryBadge: document.getElementById('detail-category-badge'),
+      detailStockBadge: document.getElementById('detail-stock-badge'),
+      detailName: document.getElementById('detail-name'),
+      detailSlug: document.getElementById('detail-slug'),
+      detailPrice: document.getElementById('detail-price'),
+      detailBrand: document.getElementById('detail-brand'),
+      detailStock: document.getElementById('detail-stock'),
+      detailWarranty: document.getElementById('detail-warranty'),
+      detailDescription: document.getElementById('detail-description'),
+      detailSpecs: document.getElementById('detail-specs'),
+      detailEditBtn: document.getElementById('detail-edit-btn'),
+      detailDeleteBtn: document.getElementById('detail-delete-btn'),
+      // Product Form Modal
+      productFormModal: document.getElementById('product-form-modal'),
+      closeProductFormBtn: document.getElementById('close-product-form-btn'),
+      cancelProductFormBtn: document.getElementById('cancel-product-form-btn'),
+      productForm: document.getElementById('product-form'),
+      productFormTitle: document.getElementById('product-form-title'),
+      productFormMode: document.getElementById('product-form-mode'),
+      productOriginalSlug: document.getElementById('product-original-slug'),
+      prodName: document.getElementById('prod-name'),
+      prodBrand: document.getElementById('prod-brand'),
+      prodSlug: document.getElementById('prod-slug'),
+      prodSlugGroup: document.getElementById('prod-slug-group'),
+      prodCategory: document.getElementById('prod-category'),
+      prodCategoryGroup: document.getElementById('prod-category-group'),
+      prodPrice: document.getElementById('prod-price'),
+      prodStock: document.getElementById('prod-stock'),
+      prodWarranty: document.getElementById('prod-warranty'),
+      prodDescription: document.getElementById('prod-description'),
+      prodSpecs: document.getElementById('prod-specs'),
+      // Confirm Modal
+      confirmModal: document.getElementById('confirm-modal'),
+      confirmModalMessage: document.getElementById('confirm-modal-message'),
+      confirmCancelBtn: document.getElementById('confirm-cancel-btn'),
+      confirmProceedBtn: document.getElementById('confirm-proceed-btn'),
+      // Chat
+      chatMessages: document.getElementById('chat-messages'),
+      chatForm: document.getElementById('chat-form'),
+      chatInput: document.getElementById('chat-input'),
+      chatSendBtn: document.getElementById('chat-send-btn'),
+      clearChatBtn: document.getElementById('clear-chat-btn'),
+      samplePromptsContainer: document.getElementById('sample-prompts-container'),
+      // Knowledge
+      ingestKnowledgeBtn: document.getElementById('ingest-knowledge-btn'),
+      ingestResultBox: document.getElementById('ingest-result-box'),
+      ingestPolicies: document.getElementById('ingest-policies'),
+      ingestProducts: document.getElementById('ingest-products'),
+      ingestTotal: document.getElementById('ingest-total'),
+      kbSearchForm: document.getElementById('knowledge-search-form'),
+      kbQ: document.getElementById('kb-q'),
+      kbMode: document.getElementById('kb-mode'),
+      kbSource: document.getElementById('kb-source'),
+      kbLimit: document.getElementById('kb-limit'),
+      kbResults: document.getElementById('kb-results'),
+      // Auth & Users
+      registerForm: document.getElementById('register-form'),
+      regEmail: document.getElementById('reg-email'),
+      regPassword: document.getElementById('reg-password'),
+      registerOutput: document.getElementById('register-output'),
+      loginForm: document.getElementById('login-form'),
+      loginUsername: document.getElementById('login-username'),
+      loginPassword: document.getElementById('login-password'),
+      logoutBtn: document.getElementById('logout-btn'),
+      tokenPreview: document.getElementById('token-preview'),
+      copyTokenBtn: document.getElementById('copy-token-btn'),
+      fetchMeBtn: document.getElementById('fetch-me-btn'),
+      meCard: document.getElementById('me-card'),
+      loadUsersBtn: document.getElementById('load-users-btn'),
+      usersTableBody: document.getElementById('users-table-body'),
+    };
+
+    // =========================================================================
+    // Helpers: Alert Banner, Escape HTML & API Request Wrapper
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function showAlert(title, detailOrValidation, variant = 'error') {
+      els.alertContainer.classList.remove('hidden');
+      const styles = {
+        error: 'bg-rose-950/70 border-rose-500/40 text-rose-200',
+        warning: 'bg-amber-950/70 border-amber-500/40 text-amber-200',
+        success: 'bg-emerald-950/70 border-emerald-500/40 text-emerald-200',
+        info: 'bg-cyan-950/70 border-cyan-500/40 text-cyan-200',
+      };
+      els.alertBox.className = `rounded-2xl border p-4 text-sm flex items-start justify-between gap-3 ${styles[variant] || styles.error}`;
+
+      let html = `<div class="font-semibold">${escapeHtml(title)}</div>`;
+      if (Array.isArray(detailOrValidation)) {
+        // FastAPI HTTPValidationError detail list
+        html += '<ul class="list-disc list-inside text-xs font-mono mt-1 space-y-0.5">';
+        for (const item of detailOrValidation) {
+          const loc = Array.isArray(item.loc) ? item.loc.join(' -> ') : 'body';
+          html += `<li><span class="opacity-80">${escapeHtml(loc)}:</span> ${escapeHtml(item.msg)}</li>`;
+        }
+        html += '</ul>';
+      } else if (detailOrValidation) {
+        html += `<div class="text-xs font-mono mt-1 break-words">${escapeHtml(String(detailOrValidation))}</div>`;
+      }
+      els.alertContent.innerHTML = html;
+    }
+
+    function hideAlert() {
+      els.alertContainer.classList.add('hidden');
+      els.alertContent.innerHTML = '';
+    }
+
+    /**
+     * Unified fetch helper that attaches Bearer token when available
+     * and parses FastAPI error responses (422 HTTPValidationError, 401/403/503, etc.).
+     */
+    async function apiFetch(path, options = {}) {
+      const url = `${state.baseUrl}${path}`;
+      const headers = new Headers(options.headers || {});
+
+      if (state.token && !headers.has('Authorization')) {
+        const scheme = state.tokenType.toLowerCase() === 'bearer' ? 'Bearer' : state.tokenType;
+        headers.set('Authorization', `${scheme} ${state.token}`);
+      }
+
+      if (options.body && !(options.body instanceof URLSearchParams) && !headers.has('Content-Type')) {
+        headers.set('Content-Type', 'application/json');
+      }
+
+      try {
+        const response = await fetch(url, { ...options, headers });
+        const contentType = response.headers.get('content-type') || '';
+        const payload = contentType.includes('application/json')
+          ? await response.json().catch(() => null)
+          : await response.text().catch(() => '');
+
+        if (!response.ok) {
+          const err = new Error(`HTTP ${response.status}`);
+          err.status = response.status;
+          err.payload = payload;
+          throw err;
+        }
+        return payload;
+      } catch (err) {
+        if (!err.status) {
+          err.message = `Network error reaching ${url}: ${err.message}`;
+        }
+        throw err;
+      }
+    }
+
+    function handleApiError(err, contextLabel = 'Request Failed') {
+      const status = err.status;
+      const detail = err.payload && typeof err.payload === 'object' ? err.payload.detail : err.payload;
+
+      if (status === 422 && Array.isArray(detail)) {
+        showAlert(`${contextLabel} (422 Validation Error)`, detail, 'warning');
+      } else if (status === 401) {
+        showAlert(`${contextLabel} (401 Unauthorized)`, detail || 'Please sign in to access this endpoint.', 'warning');
+      } else if (status === 403) {
+        showAlert(`${contextLabel} (403 Forbidden)`, detail || 'Insufficient permissions (editor or admin role required).', 'warning');
+      } else if (status === 503) {
+        showAlert(`${contextLabel} (503 Service Unavailable)`, detail || 'Service temporarily unavailable. Try again later.', 'error');
+      } else {
+        showAlert(`${contextLabel}${status ? ` (${status})` : ''}`, detail || err.message, 'error');
+      }
+    }
+
+    // =========================================================================
+    // Navigation & Session UI
+    // =========================================================================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.className = isActive
+          ? 'nav-tab px-3.5 py-2 rounded-xl text-sm font-medium transition cursor-pointer whitespace-nowrap bg-cyan-500/15 text-cyan-300 border border-cyan-500/30'
+          : 'nav-tab px-3.5 py-2 rounded-xl text-sm font-medium transition cursor-pointer whitespace-nowrap text-slate-400 hover:text-slate-100 hover:bg-slate-800/70 border border-transparent';
+      });
+
+      document.querySelectorAll('.view-section').forEach((sec) => {
+        sec.classList.toggle('hidden', sec.id !== `view-${tabName}`);
+      });
+
+      if (tabName === 'catalog' && els.productsGrid.children.length === 0) {
+        loadProducts();
+      }
+    }
+
+    function updateSessionUI() {
+      if (!state.token) {
+        els.tokenPreview.textContent = 'None';
+        els.sessionIndicator.innerHTML = `
+          <span class="px-2.5 py-1 rounded-full bg-slate-800 text-slate-400 border border-slate-700 font-mono">
+            Guest (Unauthenticated)
+          </span>
+        `;
+        return;
+      }
+
+      els.tokenPreview.textContent = `${state.token.slice(0, 18)}...${state.token.slice(-10)}`;
+      if (state.currentUser) {
+        const roleColors = {
+          admin: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+          editor: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
+          customer: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        };
+        const badgeClass = roleColors[state.currentUser.role] || 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30';
+        els.sessionIndicator.innerHTML = `
+          <span class="px-2.5 py-1 rounded-full border font-mono ${badgeClass}">
+            ${escapeHtml(state.currentUser.email)} · ${escapeHtml(state.currentUser.role)}
+          </span>
+        `;
+      } else {
+        els.sessionIndicator.innerHTML = `
+          <span class="px-2.5 py-1 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-mono">
+            Token Active
+          </span>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // Health Checks (/health & /health/db)
+    // =========================================================================
+    async function checkHealth() {
+      els.healthApiDot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+      try {
+        const res = await apiFetch('/health');
+        els.healthApiDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        els.healthApiBadge.title = `/health OK: ${JSON.stringify(res)}`;
+      } catch (err) {
+        els.healthApiDot.className = 'w-2 h-2 rounded-full bg-rose-500';
+        els.healthApiBadge.title = `/health failed: ${err.message}`;
+      }
+    }
+
+    async function checkHealthDb() {
+      els.healthDbDot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+      try {
+        const res = await apiFetch('/health/db');
+        const vec = res.has_vector === 'yes' ? 'pgvector' : 'no-vec';
+        els.healthDbDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        els.healthDbText.textContent = `db (${vec})`;
+        els.healthDbBadge.title = `${res.database} | ${res.version} | vector: ${res.has_vector}`;
+      } catch (err) {
+        els.healthDbDot.className = 'w-2 h-2 rounded-full bg-rose-500';
+        els.healthDbText.textContent = '/health/db';
+        els.healthDbBadge.title = `/health/db failed: ${err.message}`;
+      }
+    }
+
+    // =========================================================================
+    // 1. Catalog & Products Logic
+    // =========================================================================
+    function buildProductQueryString() {
+      const params = new URLSearchParams();
+      const q = els.filterQ.value.trim();
+      const category = els.filterCategory.value;
+      const brand = els.filterBrand.value.trim();
+      const minPrice = els.filterMinPrice.value.trim();
+      const maxPrice = els.filterMaxPrice.value.trim();
+      const sort = els.filterSort.value;
+      const pageSize = els.filterPageSize.value;
+
+      if (q) params.set('q', q);
+      if (category) params.set('category', category);
+      if (brand) params.set('brand', brand);
+      if (minPrice !== '') params.set('min_price', minPrice);
+      if (maxPrice !== '') params.set('max_price', maxPrice);
+      if (els.filterInStock.checked) params.set('in_stock', 'true');
+      if (sort) params.set('sort', sort);
+      params.set('page', String(state.page));
+      params.set('page_size', String(pageSize));
+      return params.toString();
+    }
+
+    async function loadProducts() {
+      els.productsGrid.innerHTML = `
+        <div class="col-span-full text-center py-12 text-sm font-mono text-slate-400">
+          Fetching products from GET /api/v1/products...
+        </div>
+      `;
+      try {
+        const qs = buildProductQueryString();
+        const data = await apiFetch(`/api/v1/products?${qs}`);
+        state.totalProducts = data.total ?? 0;
+        const items = Array.isArray(data.items) ? data.items : [];
+        const pageSize = Number(data.page_size || els.filterPageSize.value || 10);
+        const totalPages = Math.max(1, Math.ceil(state.totalProducts / pageSize));
+
+        els.catalogSummary.textContent = `Showing ${items.length} of ${state.totalProducts} products`;
+        els.pageIndicator.textContent = `Page ${data.page || state.page} / ${totalPages}`;
+        els.prevPageBtn.disabled = state.page <= 1;
+        els.nextPageBtn.disabled = state.page >= totalPages;
+
+        renderProductsGrid(items);
+      } catch (err) {
+        els.productsGrid.innerHTML = '';
+        els.catalogSummary.textContent = 'Failed to load products';
+        handleApiError(err, 'Catalog Load Failed');
+      }
+    }
+
+    function formatBdt(price) {
+      const num = Number(price);
+      if (!Number.isNaN(num)) {
+        return `৳${num.toLocaleString('en-BD', { maximumFractionDigits: 2 })} BDT`;
+      }
+      return `${escapeHtml(price)} BDT`;
+    }
+
+    function renderProductsGrid(items) {
+      if (!items.length) {
+        els.productsGrid.innerHTML = `
+          <div class="col-span-full rounded-2xl bg-slate-900 border border-slate-800 p-10 text-center space-y-2">
+            <div class="text-base font-semibold text-slate-200">No products match your filters</div>
+            <p class="text-xs text-slate-400">Try clearing search terms, expanding the BDT price range, or creating a product.</p>
+          </div>
+        `;
+        return;
+      }
+
+      els.productsGrid.innerHTML = items.map((p) => {
+        const inStockBadge = p.in_stock
+          ? '<span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">In Stock</span>'
+          : '<span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30">Out of Stock</span>';
+
+        const specsPreview = p.specs && Object.keys(p.specs).length > 0
+          ? escapeHtml(JSON.stringify(p.specs))
+          : '{}';
+
+        return `
+          <article
+            data-slug="${escapeHtml(p.slug)}"
+            class="product-card group rounded-2xl bg-slate-900 hover:bg-slate-900/95 border border-slate-800 hover:border-cyan-500/50 p-5 flex flex-col justify-between gap-4 transition cursor-pointer shadow-sm hover:shadow-xl hover:shadow-cyan-950/20"
+          >
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-mono uppercase px-2.5 py-0.5 rounded-full bg-slate-800 text-cyan-300 border border-slate-700">
+                  ${escapeHtml(p.category)}
+                </span>
+                ${inStockBadge}
+              </div>
+
+              <div>
+                <div class="text-xs font-medium text-slate-400">${escapeHtml(p.brand)}</div>
+                <h3 class="text-base font-bold text-white group-hover:text-cyan-300 transition line-clamp-1 mt-0.5">
+                  ${escapeHtml(p.name)}
+                </h3>
+                <div class="text-[11px] font-mono text-slate-500 truncate mt-0.5">slug: ${escapeHtml(p.slug)}</div>
+              </div>
+
+              <p class="text-xs text-slate-300 line-clamp-2 min-h-[2rem]">
+                ${escapeHtml(p.description || 'No description provided.')}
+              </p>
+
+              <div class="rounded-xl bg-slate-950/90 border border-slate-800/90 p-2.5 text-[11px] font-mono text-emerald-300/90 truncate">
+                specs: ${specsPreview}
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-800/80 flex items-end justify-between gap-2">
+              <div>
+                <div class="text-base font-bold font-mono text-cyan-300">${formatBdt(p.price)}</div>
+                <div class="text-[11px] font-mono text-slate-400">
+                  Stock: ${escapeHtml(p.stock)} · Warranty: ${escapeHtml(p.warranty_months)}m
+                </div>
+              </div>
+              <span class="text-xs font-medium text-cyan-400 group-hover:translate-x-0.5 transition">
+                Details →
+              </span>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.product-card').forEach((card) => {
+        card.addEventListener('click', () => openProductDetail(card.dataset.slug));
+      });
+    }
+
+    async function openProductDetail(slug) {
+      try {
+        const product = await apiFetch(`/api/v1/products/${encodeURIComponent(slug)}`);
+        state.selectedProduct = product;
+
+        els.detailCategoryBadge.textContent = product.category;
+        els.detailStockBadge.textContent = product.in_stock ? `IN STOCK (${product.stock})` : 'OUT OF STOCK';
+        els.detailStockBadge.className = product.in_stock
+          ? 'text-xs font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+          : 'text-xs font-mono px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30';
+
+        els.detailName.textContent = product.name;
+        els.detailSlug.textContent = `slug: ${product.slug} · id: ${product.id}`;
+        els.detailPrice.textContent = formatBdt(product.price);
+        els.detailBrand.textContent = product.brand;
+        els.detailStock.textContent = String(product.stock);
+        els.detailWarranty.textContent = `${product.warranty_months} months`;
+        els.detailDescription.textContent = product.description || 'No description provided.';
+        els.detailSpecs.textContent = JSON.stringify(product.specs || {}, null, 2);
+
+        els.detailModal.classList.remove('hidden');
+      } catch (err) {
+        handleApiError(err, 'Failed to Load Product');
+      }
+    }
+
+    function openCreateProductModal() {
+      els.productFormMode.value = 'create';
+      els.productOriginalSlug.value = '';
+      els.productFormTitle.textContent = 'Create Product (POST /api/v1/products)';
+      els.prodSlugGroup.classList.remove('hidden');
+      els.prodCategoryGroup.classList.remove('hidden');
+      els.prodSlug.required = true;
+      els.prodCategory.required = true;
+
+      els.prodName.value = '';
+      els.prodBrand.value = '';
+      els.prodSlug.value = '';
+      els.prodCategory.value = 'laptop';
+      els.prodPrice.value = '';
+      els.prodStock.value = '10';
+      els.prodWarranty.value = '12';
+      els.prodDescription.value = '';
+      els.prodSpecs.value = '{}';
+
+      els.productFormModal.classList.remove('hidden');
+    }
+
+    function openEditProductModal(product) {
+      els.detailModal.classList.add('hidden');
+      els.productFormMode.value = 'edit';
+      els.productOriginalSlug.value = product.slug;
+      els.productFormTitle.textContent = `Update Product: ${product.slug} (PATCH)`;
+
+      // ProductUpdate schema updates name, price, stock, description, warranty_months, specs
+      els.prodSlugGroup.classList.add('hidden');
+      els.prodCategoryGroup.classList.add('hidden');
+      els.prodSlug.required = false;
+      els.prodCategory.required = false;
+
+      els.prodName.value = product.name || '';
+      els.prodBrand.value = product.brand || '';
+      els.prodPrice.value = product.price ?? '';
+      els.prodStock.value = product.stock ?? 0;
+      els.prodWarranty.value = product.warranty_months ?? 12;
+      els.prodDescription.value = product.description || '';
+      els.prodSpecs.value = JSON.stringify(product.specs || {}, null, 2);
+
+      els.productFormModal.classList.remove('hidden');
+    }
+
+    async function handleProductFormSubmit(e) {
+      e.preventDefault();
+      hideAlert();
+
+      let parsedSpecs = {};
+      try {
+        const rawSpecs = els.prodSpecs.value.trim() || '{}';
+        const val = JSON.parse(rawSpecs);
+        if (typeof val !== 'object' || val === null || Array.isArray(val)) {
+          showAlert('Invalid Specs JSON', 'Specs must be a JSON object (e.g. {"ram": "16GB"}).', 'warning');
+          return;
+        }
+        parsedSpecs = val;
+      } catch (jsonErr) {
+        showAlert('Invalid Specs JSON', jsonErr.message, 'warning');
+        return;
+      }
+
+      const mode = els.productFormMode.value;
+      try {
+        if (mode === 'create') {
+          const payload = {
+            name: els.prodName.value.trim(),
+            brand: els.prodBrand.value.trim(),
+            slug: els.prodSlug.value.trim(),
+            category: els.prodCategory.value,
+            price: els.prodPrice.value.trim(),
+            stock: Number(els.prodStock.value),
+            warranty_months: Number(els.prodWarranty.value),
+            description: els.prodDescription.value,
+            specs: parsedSpecs,
+          };
+          await apiFetch('/api/v1/products', {
+            method: 'POST',
+            body: JSON.stringify(payload),
+          });
+          els.productFormModal.classList.add('hidden');
+          showAlert('Product Created', `Created "${payload.name}" (${payload.slug}).`, 'success');
+          await loadProducts();
+        } else {
+          const slug = els.productOriginalSlug.value;
+          const payload = {
+            name: els.prodName.value.trim(),
+            price: els.prodPrice.value.trim(),
+            stock: Number(els.prodStock.value),
+            warranty_months: Number(els.prodWarranty.value),
+            description: els.prodDescription.value,
+            specs: parsedSpecs,
+          };
+          await apiFetch(`/api/v1/products/${encodeURIComponent(slug)}`, {
+            method: 'PATCH',
+            body: JSON.stringify(payload),
+          });
+          els.productFormModal.classList.add('hidden');
+          showAlert('Product Updated', `Updated "${slug}".`, 'success');
+          await loadProducts();
+        }
+      } catch (err) {
+        handleApiError(err, mode === 'create' ? 'Create Product Failed' : 'Update Product Failed');
+      }
+    }
+
+    function requestArchiveProduct(product) {
+      els.confirmModalMessage.textContent = `Are you sure you want to archive/delete "${product.name}" (${product.slug}) via DELETE /api/v1/products/${product.slug}?`;
+      state.pendingConfirmAction = async () => {
+        try {
+          await apiFetch(`/api/v1/products/${encodeURIComponent(product.slug)}`, {
+            method: 'DELETE',
+          });
+          els.detailModal.classList.add('hidden');
+          els.confirmModal.classList.add('hidden');
+          showAlert('Product Archived', `Archived/deleted "${product.slug}".`, 'success');
+          await loadProducts();
+        } catch (err) {
+          els.confirmModal.classList.add('hidden');
+          handleApiError(err, 'Archive Product Failed');
+        }
+      };
+      els.confirmModal.classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 2. AI Shopping Assistant Chat Logic
+    // =========================================================================
+    function appendChatBubble(role, text, toolCalls = []) {
+      const wrapper = document.createElement('div');
+      const isUser = role === 'user';
+
+      wrapper.className = `flex ${isUser ? 'justify-end' : 'justify-start'}`;
+
+      let toolsHtml = '';
+      if (!isUser && Array.isArray(toolCalls) && toolCalls.length > 0) {
+        toolsHtml = `
+          <div class="flex flex-wrap gap-1.5 mt-2.5 pt-2 border-t border-slate-700/70">
+            <span class="text-[10px] font-mono uppercase text-slate-400 self-center mr-1">Tools:</span>
+            ${toolCalls.map((tc) => `
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                ${escapeHtml(tc)}
+              </span>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      wrapper.innerHTML = `
+        <div class="max-w-[88%] sm:max-w-[75%] rounded-2xl px-4 py-3 text-sm ${
+          isUser
+            ? 'bg-cyan-500 text-slate-950 font-medium shadow-md shadow-cyan-500/15'
+            : 'bg-slate-800/90 text-slate-100 border border-slate-700/80'
+        }">
+          <div class="text-[10px] font-mono uppercase opacity-70 mb-1">${isUser ? 'You' : 'QuantaSpec AI'}</div>
+          <div class="whitespace-pre-wrap leading-relaxed">${escapeHtml(text)}</div>
+          ${toolsHtml}
+        </div>
+      `;
+
+      els.chatMessages.appendChild(wrapper);
+      els.chatMessages.scrollTop = els.chatMessages.scrollHeight;
+    }
+
+    async function sendChatMessage(content) {
+      const trimmed = content.trim();
+      if (!trimmed) return;
+      hideAlert();
+
+      // Capture prior turns as ConversationRequest.history
+      const historySnapshot = state.chatHistory.slice(-20);
+
+      appendChatBubble('user', trimmed);
+      els.chatInput.value = '';
+      els.chatSendBtn.disabled = true;
+
+      const loadingId = `chat-loading-${Date.now()}`;
+      const loadingDiv = document.createElement('div');
+      loadingDiv.id = loadingId;
+      loadingDiv.className = 'flex justify-start';
+      loadingDiv.innerHTML = `
+        <div class="rounded-2xl px-4 py-3 text-xs font-mono bg-slate-800/60 text-slate-400 border border-slate-700/60 animate-pulse">
+          Thinking &amp; calling MCP tools...
+        </div>
+      `;
+      els.chatMessages.appendChild(loadingDiv);
+      els.chatMessages.scrollTop = els.chatMessages.scrollHeight;
+
+      try {
+        const payload = {
+          content: trimmed,
+          history: historySnapshot,
+        };
+        const res = await apiFetch('/api/v1/chat', {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        });
+
+        document.getElementById(loadingId)?.remove();
+
+        const replyText = res.reply ?? '';
+        const toolCalls = Array.isArray(res.tool_calls) ? res.tool_calls : [];
+
+        appendChatBubble('assistant', replyText, toolCalls);
+
+        // Update conversation history for subsequent turns
+        state.chatHistory.push({ role: 'user', content: trimmed });
+        state.chatHistory.push({ role: 'assistant', content: replyText });
+      } catch (err) {
+        document.getElementById(loadingId)?.remove();
+        handleApiError(err, 'Chat Request Failed');
+      } finally {
+        els.chatSendBtn.disabled = false;
+        els.chatInput.focus();
+      }
+    }
+
+    function clearChatHistory() {
+      state.chatHistory = [];
+      els.chatMessages.innerHTML = `
+        <div class="rounded-2xl bg-slate-800/60 border border-slate-700/60 p-4 text-sm text-slate-300 max-w-2xl">
+          <div class="font-semibold text-white mb-1">Conversation Cleared</div>
+          History has been reset. Start a fresh shopping or policy question below.
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 3. Knowledge Base Logic
+    // =========================================================================
+    async function ingestKnowledge() {
+      hideAlert();
+      els.ingestKnowledgeBtn.disabled = true;
+      els.ingestKnowledgeBtn.textContent = 'Ingesting...';
+      try {
+        const res = await apiFetch('/api/v1/knowledge/ingest', { method: 'POST' });
+        els.ingestResultBox.classList.remove('hidden');
+        els.ingestPolicies.textContent = String(res.policies ?? 0);
+        els.ingestProducts.textContent = String(res.products ?? 0);
+        els.ingestTotal.textContent = String(res.total ?? 0);
+        showAlert('Knowledge Ingested', `Indexed ${res.total} total chunks (${res.policies} policies, ${res.products} products).`, 'success');
+      } catch (err) {
+        handleApiError(err, 'Knowledge Ingest Failed');
+      } finally {
+        els.ingestKnowledgeBtn.disabled = false;
+        els.ingestKnowledgeBtn.textContent = 'Run Knowledge Ingestion';
+      }
+    }
+
+    async function searchKnowledge(e) {
+      e.preventDefault();
+      hideAlert();
+
+      const params = new URLSearchParams();
+      params.set('q', els.kbQ.value.trim());
+      params.set('mode', els.kbMode.value);
+      if (els.kbSource.value) {
+        params.set('source', els.kbSource.value);
+      }
+      params.set('limit', String(els.kbLimit.value || 3));
+
+      els.kbResults.innerHTML = `<div class="text-xs font-mono text-slate-400">Searching knowledge base...</div>`;
+
+      try {
+        const hits = await apiFetch(`/api/v1/knowledge/search?${params.toString()}`);
+        if (!Array.isArray(hits) || hits.length === 0) {
+          els.kbResults.innerHTML = `<div class="text-xs font-mono text-slate-400">No matching knowledge chunks found.</div>`;
+          return;
+        }
+
+        els.kbResults.innerHTML = hits.map((hit) => {
+          const sourceBadge = hit.source === 'policy'
+            ? 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30'
+            : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30';
+          const scoreFormatted = typeof hit.score === 'number' ? hit.score.toFixed(4) : String(hit.score);
+
+          return `
+            <div class="rounded-xl bg-slate-950 border border-slate-800 p-4 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] font-mono uppercase px-2 py-0.5 rounded-full border ${sourceBadge}">
+                    ${escapeHtml(hit.source)}
+                  </span>
+                  <h3 class="text-sm font-semibold text-white">${escapeHtml(hit.title)}</h3>
+                </div>
+                <span class="text-xs font-mono text-emerald-400">score: ${escapeHtml(scoreFormatted)}</span>
+              </div>
+              <p class="text-xs text-slate-300 whitespace-pre-wrap leading-relaxed">${escapeHtml(hit.content)}</p>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        els.kbResults.innerHTML = `<div class="text-xs font-mono text-rose-400">Search error.</div>`;
+        handleApiError(err, 'Knowledge Search Failed');
+      }
+    }
+
+    // =========================================================================
+    // 4. Auth & Admin Users Logic
+    // =========================================================================
+    async function handleRegister(e) {
+      e.preventDefault();
+      hideAlert();
+      try {
+        const user = await apiFetch('/api/v1/auth/register', {
+          method: 'POST',
+          body: JSON.stringify({
+            email: els.regEmail.value.trim(),
+            password: els.regPassword.value,
+          }),
+        });
+        els.registerOutput.textContent = `Registered: ${user.email} (role: ${user.role}, id: ${user.id})`;
+        els.loginUsername.value = user.email;
+        showAlert('Registration Successful', `Account created for ${user.email}. You can now sign in.`, 'success');
+      } catch (err) {
+        handleApiError(err, 'Registration Failed');
+      }
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      hideAlert();
+      try {
+        const formData = new URLSearchParams();
+        formData.set('username', els.loginUsername.value.trim());
+        formData.set('password', els.loginPassword.value);
+
+        const tokenData = await apiFetch('/api/v1/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: formData,
+        });
+
+        state.token = tokenData.access_token;
+        state.tokenType = tokenData.token_type || 'bearer';
+        localStorage.setItem(STORAGE_KEYS.TOKEN, state.token);
+        localStorage.setItem(STORAGE_KEYS.TOKEN_TYPE, state.tokenType);
+
+        updateSessionUI();
+        await fetchCurrentUser(true);
+        showAlert('Signed In', 'JWT access token stored and attached to protected requests.', 'success');
+      } catch (err) {
+        handleApiError(err, 'Login Failed');
+      }
+    }
+
+    function handleLogout() {
+      state.token = '';
+      state.tokenType = 'bearer';
+      state.currentUser = null;
+      localStorage.removeItem(STORAGE_KEYS.TOKEN);
+      localStorage.removeItem(STORAGE_KEYS.TOKEN_TYPE);
+      els.meCard.innerHTML = '<div>Signed out.</div>';
+      updateSessionUI();
+      showAlert('Signed Out', 'Cleared stored access token.', 'info');
+    }
+
+    async function fetchCurrentUser(silentOnError = false) {
+      try {
+        const me = await apiFetch('/api/v1/auth/me');
+        state.currentUser = me;
+        updateSessionUI();
+        els.meCard.innerHTML = `
+          <div><span class="text-slate-500">id:</span> <span class="text-slate-200">${escapeHtml(me.id)}</span></div>
+          <div><span class="text-slate-500">email:</span> <span class="text-cyan-300">${escapeHtml(me.email)}</span></div>
+          <div><span class="text-slate-500">role:</span> <span class="text-amber-300 font-semibold">${escapeHtml(me.role)}</span></div>
+          <div><span class="text-slate-500">is_active:</span> <span class="text-emerald-400">${escapeHtml(String(me.is_active))}</span></div>
+        `;
+      } catch (err) {
+        if (!silentOnError) {
+          handleApiError(err, 'Fetch /auth/me Failed');
+        }
+      }
+    }
+
+    async function loadAllUsers() {
+      hideAlert();
+      els.usersTableBody.innerHTML = `
+        <tr><td colspan="5" class="py-6 px-4 text-center text-xs font-mono text-slate-400">Loading users...</td></tr>
+      `;
+      try {
+        const users = await apiFetch('/api/v1/auth/all_users');
+        if (!Array.isArray(users) || users.length === 0) {
+          els.usersTableBody.innerHTML = `
+            <tr><td colspan="5" class="py-6 px-4 text-center text-xs font-mono text-slate-400">No users found.</td></tr>
+          `;
+          return;
+        }
+
+        els.usersTableBody.innerHTML = users.map((u) => `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="py-3 px-4 font-medium text-white">${escapeHtml(u.email)}</td>
+            <td class="py-3 px-4 font-mono text-xs text-slate-400">${escapeHtml(u.id)}</td>
+            <td class="py-3 px-4 font-mono text-xs">
+              <span class="${u.is_active ? 'text-emerald-400' : 'text-rose-400'}">${escapeHtml(String(u.is_active))}</span>
+            </td>
+            <td class="py-3 px-4 font-mono text-xs text-cyan-300">${escapeHtml(u.role)}</td>
+            <td class="py-3 px-4">
+              <div class="flex items-center gap-2">
+                <select data-user-email="${escapeHtml(u.email)}" class="role-select rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1 text-xs font-mono text-white">
+                  <option value="customer" ${u.role === 'customer' ? 'selected' : ''}>customer</option>
+                  <option value="editor" ${u.role === 'editor' ? 'selected' : ''}>editor</option>
+                  <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>admin</option>
+                </select>
+                <button
+                  type="button"
+                  data-target-email="${escapeHtml(u.email)}"
+                  class="save-role-btn px-3 py-1 rounded-lg text-xs font-semibold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition cursor-pointer"
+                >
+                  Save
+                </button>
+              </div>
+            </td>
+          </tr>
+        `).join('');
+
+        document.querySelectorAll('.save-role-btn').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const email = btn.dataset.targetEmail;
+            const selectEl = els.usersTableBody.querySelector(`.role-select[data-user-email="${CSS.escape(email)}"]`);
+            const newRole = selectEl ? selectEl.value : 'customer';
+            try {
+              await apiFetch(`/api/v1/auth/${encodeURIComponent(email)}`, {
+                method: 'PATCH',
+                body: JSON.stringify({ role: newRole }),
+              });
+              showAlert('Role Updated', `Set ${email} role to "${newRole}".`, 'success');
+              await loadAllUsers();
+            } catch (err) {
+              handleApiError(err, 'Role Update Failed');
+            }
+          });
+        });
+      } catch (err) {
+        els.usersTableBody.innerHTML = `
+          <tr><td colspan="5" class="py-6 px-4 text-center text-xs font-mono text-rose-400">Could not load users.</td></tr>
+        `;
+        handleApiError(err, 'Load Users Failed');
+      }
+    }
+
+    // =========================================================================
+    // Event Listeners & Initialization
+    // =========================================================================
+    function bindEvents() {
+      els.saveUrlBtn.addEventListener('click', () => {
+        const nextUrl = els.baseUrlInput.value.trim().replace(/\/+$/, '');
+        if (!nextUrl) return;
+        state.baseUrl = nextUrl;
+        localStorage.setItem(STORAGE_KEYS.BASE_URL, state.baseUrl);
+        showAlert('Base URL Updated', `Connected to ${state.baseUrl}`, 'info');
+        checkHealth();
+        checkHealthDb();
+        loadProducts();
+      });
+
+      els.healthApiBadge.addEventListener('click', checkHealth);
+      els.healthDbBadge.addEventListener('click', checkHealthDb);
+      els.dismissAlertBtn.addEventListener('click', hideAlert);
+
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Catalog events
+      els.filtersForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.page = 1;
+        loadProducts();
+      });
+
+      els.resetFiltersBtn.addEventListener('click', () => {
+        els.filterQ.value = '';
+        els.filterCategory.value = '';
+        els.filterBrand.value = '';
+        els.filterMinPrice.value = '';
+        els.filterMaxPrice.value = '';
+        els.filterSort.value = 'newest';
+        els.filterPageSize.value = '10';
+        els.filterInStock.checked = false;
+        state.page = 1;
+        loadProducts();
+      });
+
+      els.refreshProductsBtn.addEventListener('click', loadProducts);
+      els.openCreateProductBtn.addEventListener('click', openCreateProductModal);
+
+      els.prevPageBtn.addEventListener('click', () => {
+        if (state.page > 1) {
+          state.page -= 1;
+          loadProducts();
+        }
+      });
+
+      els.nextPageBtn.addEventListener('click', () => {
+        state.page += 1;
+        loadProducts();
+      });
+
+      // Detail & Form Modals
+      els.closeDetailModalBtn.addEventListener('click', () => els.detailModal.classList.add('hidden'));
+      els.detailModal.addEventListener('click', (e) => {
+        if (e.target === els.detailModal) els.detailModal.classList.add('hidden');
+      });
+
+      els.detailEditBtn.addEventListener('click', () => {
+        if (state.selectedProduct) openEditProductModal(state.selectedProduct);
+      });
+
+      els.detailDeleteBtn.addEventListener('click', () => {
+        if (state.selectedProduct) requestArchiveProduct(state.selectedProduct);
+      });
+
+      els.closeProductFormBtn.addEventListener('click', () => els.productFormModal.classList.add('hidden'));
+      els.cancelProductFormBtn.addEventListener('click', () => els.productFormModal.classList.add('hidden'));
+      els.productForm.addEventListener('submit', handleProductFormSubmit);
+
+      // Confirm modal
+      els.confirmCancelBtn.addEventListener('click', () => {
+        state.pendingConfirmAction = null;
+        els.confirmModal.classList.add('hidden');
+      });
+      els.confirmProceedBtn.addEventListener('click', async () => {
+        if (typeof state.pendingConfirmAction === 'function') {
+          await state.pendingConfirmAction();
+        }
+      });
+
+      // Chat events
+      els.chatForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        sendChatMessage(els.chatInput.value);
+      });
+
+      els.chatInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          sendChatMessage(els.chatInput.value);
+        }
+      });
+
+      els.clearChatBtn.addEventListener('click', clearChatHistory);
+
+      document.querySelectorAll('.sample-prompt-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          switchTab('chat');
+          sendChatMessage(btn.dataset.prompt);
+        });
+      });
+
+      // Knowledge events
+      els.ingestKnowledgeBtn.addEventListener('click', ingestKnowledge);
+      els.kbSearchForm.addEventListener('submit', searchKnowledge);
+
+      // Auth events
+      els.registerForm.addEventListener('submit', handleRegister);
+      els.loginForm.addEventListener('submit', handleLogin);
+      els.logoutBtn.addEventListener('click', handleLogout);
+      els.fetchMeBtn.addEventListener('click', () => fetchCurrentUser(false));
+      els.loadUsersBtn.addEventListener('click', loadAllUsers);
+
+      els.copyTokenBtn.addEventListener('click', () => {
+        if (!state.token) return;
+        const tempInput = document.createElement('textarea');
+        tempInput.value = state.token;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+        showAlert('Copied', 'Access token copied to clipboard.', 'info');
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      els.baseUrlInput.value = state.baseUrl;
+      bindEvents();
+      updateSessionUI();
+      checkHealth();
+      checkHealthDb();
+      loadProducts();
+      if (state.token) {
+        fetchCurrentUser(true);
+      }
+    });
+  </script>
+</body>
+</html>

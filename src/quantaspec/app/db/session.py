@@ -1,6 +1,6 @@
 from collections.abc import AsyncIterator
 from typing import Annotated
-
+import ssl
 from fastapi import Depends
 from sqlalchemy.ext.asyncio import (
     AsyncSession,
@@ -8,9 +8,12 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
-from ..core.config import get_settings
+from quantaspec.app.core.config import get_settings
 
 settings = get_settings()
+ssl_context = ssl.create_default_context()
+ssl_context.check_hostname = False
+ssl_context.verify_mode = ssl.CERT_NONE
 
 engine = create_async_engine(
     settings.DATABASE_URL,
@@ -18,7 +21,13 @@ engine = create_async_engine(
     pool_size=5,
     max_overflow=10,
     pool_pre_ping=True,
-    connect_args={"server_settings": {"search_path": f"{settings.DB_SCHEMA},public"}})
+    connect_args={
+        "ssl": ssl_context,
+        "server_settings": {"search_path": f"{settings.DB_SCHEMA},public"}
+        }
+        
+)
+
 
 
 SessionLocal = async_sessionmaker(

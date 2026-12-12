@@ -8,7 +8,7 @@ from quantaspec.app.modules.knowledges.dependencies import KnowledgeServiceDep
 
 
 def get_chat_service(llm: LLMDep,products: ProductServiceDep,knowledge: KnowledgeServiceDep,) -> ChatService:
-    return ChatService(llm, products)
+    return ChatService(llm, products,knowledge)
 
 
 ChatServiceDep = Annotated[ChatService, Depends(get_chat_service)]

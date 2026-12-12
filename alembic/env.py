@@ -1,6 +1,6 @@
 import asyncio
 from logging.config import fileConfig
-
+import ssl
 from sqlalchemy import pool, text
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
@@ -77,11 +77,15 @@ async def run_async_migrations() -> None:
     and associate a connection with the context.
 
     """
+    ssl_context = ssl.create_default_context()
+    ssl_context.check_hostname = False
+    ssl_context.verify_mode = ssl.CERT_NONE
 
     connectable = async_engine_from_config(
         config.get_section(config.config_ini_section, {}),
         prefix="sqlalchemy.",
         poolclass=pool.NullPool,
+        connect_args={"ssl": ssl_context}
     )
 
     async with connectable.connect() as connection:
